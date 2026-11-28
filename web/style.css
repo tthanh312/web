@@ -101,3 +101,59 @@ legend{font-weight:600;padding:0;margin-bottom:6px}
 }
 footer .who{color:var(--muted);font-size:13px;margin-right:auto}
 input[type=email],input[type=password]{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 11px;width:100%;min-width:0}
+
+/* ---------- hiệu ứng ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .card{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+  .card:hover,.card:focus-within{transform:perspective(900px) translateY(-7px) rotateX(var(--rx)) rotateY(var(--ry));
+    box-shadow:0 16px 34px -12px rgb(40 44 160 / .5);z-index:1}
+  /* thẻ xuất hiện lần lượt */
+  .card.in{animation:card-in .5s cubic-bezier(.2,.8,.25,1) backwards;animation-delay:calc(var(--i) * 55ms)}
+  @keyframes card-in{from{opacity:0;transform:translateY(22px) scale(.96)}}
+
+  /* ảnh bìa: phóng nhẹ, vòng tròn xoay, vệt sáng quét qua, đốm sáng theo chuột */
+  .cover img{transition:transform .6s cubic-bezier(.2,.8,.25,1)}
+  .card:hover .cover img{transform:scale(1.09)}
+  .cover::after{transition:transform .7s cubic-bezier(.2,.8,.25,1)}
+  .card:hover .cover::after{transform:translate(-16%,18%) scale(1.25)}
+  .cover b{transition:transform .35s ease}
+  .card:hover .cover b{transform:translateY(-5px)}
+  .card .cover::before{content:"";position:absolute;z-index:2;top:0;bottom:0;left:-70%;width:45%;
+    background:linear-gradient(100deg,transparent,rgb(255 255 255 / .3),transparent);transform:skewX(-18deg);pointer-events:none}
+  .card:hover .cover::before{left:140%;transition:left .75s ease}
+  .card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:radial-gradient(220px circle at var(--mx) var(--my),rgb(150 160 255 / .18),transparent 70%)}
+  .card:hover::after{opacity:1}
+  .meta strong{transition:color .2s}
+  .card:hover .meta strong{color:var(--accent)}
+
+  /* nút, thể loại, ô tìm kiếm */
+  .btn,.chip,nav button,.star{transition:transform .18s ease,background-color .2s,border-color .2s,color .2s,box-shadow .2s}
+  .btn:hover:not(:disabled),.chip:hover{transform:translateY(-2px)}
+  .btn.primary:hover:not(:disabled){box-shadow:0 8px 20px -8px var(--accent)}
+  .btn:active:not(:disabled),.chip:active{transform:scale(.96)}
+  nav button:hover{transform:translateX(4px)}
+  .star:hover{transform:scale(1.18) rotate(14deg)}
+  .star[aria-pressed=true]{animation:star-pop .45s ease}
+  @keyframes star-pop{40%{transform:scale(1.4) rotate(-12deg)}}
+  input{transition:border-color .2s,box-shadow .2s}
+  input:focus{box-shadow:0 0 0 4px rgb(130 134 255 / .22)}
+
+  /* cửa sổ chi tiết, danh sách link, thông báo, tiêu đề */
+  dialog[open]{animation:pop .32s cubic-bezier(.2,.85,.3,1.15)}
+  dialog[open]::backdrop{animation:fade .3s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
+  @keyframes fade{from{opacity:0}}
+  .linklist li{transition:transform .2s,border-color .2s}
+  .linklist li:hover{transform:translateX(4px);border-color:var(--accent)}
+  .toast:not([hidden]){animation:toast-in .3s ease}
+  @keyframes toast-in{from{opacity:0;transform:translate(-50%,16px)}}
+  h1{animation:fade .6s ease}
+  header{position:relative}
+  header::after{content:"";position:absolute;left:0;bottom:-2px;height:2px;width:100%;background:var(--accent);
+    transform-origin:left;animation:line 1.1s cubic-bezier(.7,0,.2,1) backwards}
+  @keyframes line{from{transform:scaleX(0)}}
+  .empty:not([hidden]) h2{animation:breathe 2.4s ease-in-out infinite}
+  @keyframes breathe{50%{opacity:.55}}
+}

@@ -150,10 +150,19 @@ function card(g) {
     "aria-label":(g.fav ? "Bỏ yêu thích " : "Yêu thích ") + g.title, onclick:() => patch(g.id, { fav:!g.fav }) }) : null;
   return el("article", { className:"card" }, open, star);
 }
+let shown = new Set();
 function render() {
   renderNav(); renderFilters();
   const list = visible();
-  $("grid").replaceChildren(...list.map(card));
+  // Chỉ chạy hiệu ứng xuất hiện cho thẻ mới hiện ra, tránh nhấp nháy khi vẽ lại.
+  let fresh = 0;
+  $("grid").replaceChildren(...list.map(g => {
+    const node = card(g);
+    if (!shown.has(g.id)) { node.classList.add("in"); node.style.setProperty("--i", Math.min(fresh++, 12)); }
+    node.addEventListener("animationend", e => { if (e.animationName === "card-in") node.classList.remove("in"); });
+    return node;
+  }));
+  shown = new Set(list.map(g => g.id));
   $("count").textContent = loaded ? list.length + " / " + games.length + " game" : "";
   const empty = $("empty");
   empty.hidden = list.length > 0;
@@ -171,6 +180,24 @@ function render() {
   $("loginBtn").hidden = true;
   $("logoutBtn").hidden = !user;
   $("who").textContent = !user ? "" : canEdit ? "Quản trị: " + user.email : user.email + " chưa được cấp quyền quản trị.";
+}
+
+/* ---------- thẻ nghiêng theo chuột (chỉ trên máy có chuột) ---------- */
+if (matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches) {
+  let tilted = null;
+  const reset = () => { if (tilted) ["--rx","--ry"].forEach(k => tilted.style.removeProperty(k)); tilted = null; };
+  $("grid").addEventListener("pointermove", e => {
+    const c = e.target.closest(".card");
+    if (c !== tilted) reset();
+    if (!c) return;
+    tilted = c;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    c.style.setProperty("--rx", ((0.5 - y) * 7).toFixed(2) + "deg");
+    c.style.setProperty("--ry", ((x - 0.5) * 7).toFixed(2) + "deg");
+    c.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+    c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+  });
+  $("grid").addEventListener("pointerleave", reset);
 }
 
 /* ---------- chi tiết ---------- */
