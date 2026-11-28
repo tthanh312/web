@@ -1,0 +1,153 @@
+{
+  "games": [
+    {
+      "id": "vd-supertuxkart",
+      "title": "SuperTuxKart",
+      "genres": [
+        "Đua xe",
+        "Nhiều người chơi"
+      ],
+      "platform": "Windows, Linux, macOS, Android",
+      "version": "",
+      "size": "",
+      "desc": "Game đua xe kart mã nguồn mở, miễn phí.",
+      "cover": "",
+      "links": [
+        {
+          "id": "l1",
+          "type": "Trang chính thức",
+          "url": "https://supertuxkart.net/",
+          "note": "",
+          "broken": false
+        }
+      ],
+      "fav": false,
+      "createdAt": 1795799940000,
+      "updatedAt": 1795799940000
+    },
+    {
+      "id": "vd-wesnoth",
+      "title": "The Battle for Wesnoth",
+      "genres": [
+        "Chiến thuật",
+        "Nhập vai"
+      ],
+      "platform": "Windows, Linux, macOS",
+      "version": "",
+      "size": "",
+      "desc": "Chiến thuật theo lượt bối cảnh giả tưởng, miễn phí và mã nguồn mở.",
+      "cover": "",
+      "links": [
+        {
+          "id": "l2",
+          "type": "Trang chính thức",
+          "url": "https://www.wesnoth.org/",
+          "note": "",
+          "broken": false
+        }
+      ],
+      "fav": false,
+      "createdAt": 1795799880000,
+      "updatedAt": 1795799880000
+    },
+    {
+      "id": "vd-0ad",
+      "title": "0 A.D.",
+      "genres": [
+        "Chiến thuật"
+      ],
+      "platform": "Windows, Linux, macOS",
+      "version": "",
+      "size": "",
+      "desc": "Chiến thuật thời gian thực về thời cổ đại, miễn phí và mã nguồn mở.",
+      "cover": "",
+      "links": [
+        {
+          "id": "l3",
+          "type": "Trang chính thức",
+          "url": "https://play0ad.com/",
+          "note": "",
+          "broken": false
+        }
+      ],
+      "fav": false,
+      "createdAt": 1795799820000,
+      "updatedAt": 1795799820000
+    },
+    {
+      "id": "vd-openttd",
+      "title": "OpenTTD",
+      "genres": [
+        "Mô phỏng",
+        "Chiến thuật"
+      ],
+      "platform": "Windows, Linux, macOS",
+      "version": "",
+      "size": "",
+      "desc": "Mô phỏng quản lý vận tải, miễn phí và mã nguồn mở.",
+      "cover": "",
+      "links": [
+        {
+          "id": "l4",
+          "type": "Trang chính thức",
+          "url": "https://www.openttd.org/",
+          "note": "",
+          "broken": false
+        }
+      ],
+      "fav": false,
+      "createdAt": 1795799760000,
+      "updatedAt": 1795799760000
+    },
+    {
+      "id": "vd-xonotic",
+      "title": "Xonotic",
+      "genres": [
+        "Hành động",
+        "Nhiều người chơi"
+      ],
+      "platform": "Windows, Linux, macOS",
+      "version": "",
+      "size": "",
+      "desc": "Bắn súng góc nhìn thứ nhất nhịp nhanh, miễn phí và mã nguồn mở.",
+      "cover": "",
+      "links": [
+        {
+          "id": "l5",
+          "type": "Trang chính thức",
+          "url": "https://xonotic.org/",
+          "note": "",
+          "broken": false
+        }
+      ],
+      "fav": false,
+      "createdAt": 1795799700000,
+      "updatedAt": 1795799700000
+    },
+    {
+      "id": "vd-luanti",
+      "title": "Luanti",
+      "genres": [
+        "Sinh tồn",
+        "Phiêu lưu"
+      ],
+      "platform": "Windows, Linux, macOS, Android",
+      "version": "",
+      "size": "",
+      "desc": "Nền tảng game khối voxel mã nguồn mở (tên cũ là Minetest).",
+      "cover": "",
+      "links": [
+        {
+          "id": "l6",
+          "type": "Trang chính thức",
+          "url": "https://www.luanti.org/",
+          "note": "",
+          "broken": false
+        }
+      ],
+      "fav": false,
+      "createdAt": 1795799640000,
+      "updatedAt": 1795799640000
+    }
+  ]
+}
