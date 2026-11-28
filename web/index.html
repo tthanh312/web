@@ -1,81 +1,189 @@
 <!doctype html>
 <html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kệ Game</title>
-<meta name="description" content="Kệ lưu link game: tìm theo tên, thể loại và nền tảng.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b3fd8'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='white'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <h1>Kệ Game</h1>
-    <div class="search"><input type="search" id="q" placeholder="Tìm theo tên, thể loại, ghi chú…" aria-label="Tìm game"></div>
-    <button class="btn primary" id="add" type="button" hidden>+ Thêm game</button>
-  </header>
-  <div class="layout">
-    <nav id="genres" aria-label="Thể loại"></nav>
-    <main>
-      <div id="warn" class="note" role="status" hidden></div>
-      <div class="bar">
-        <div class="group" id="filters"></div>
-        <span class="count" id="count"></span>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Lọ Game</title>
+    <meta
+      name="description"
+      content="Kệ lưu link game: tìm theo tên, thể loại và nền tảng."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b3fd8'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='white'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>Lọ Game</h1>
+        <div class="search">
+          <input
+            type="search"
+            id="q"
+            placeholder="Tìm theo tên, thể loại, ghi chú…"
+            aria-label="Tìm game"
+          />
+        </div>
+        <button class="btn primary" id="add" type="button" hidden>
+          + Thêm game
+        </button>
+      </header>
+      <div class="layout">
+        <nav id="genres" aria-label="Thể loại"></nav>
+        <main>
+          <div id="warn" class="note" role="status" hidden></div>
+          <div class="bar">
+            <div class="group" id="filters"></div>
+            <span class="count" id="count"></span>
+          </div>
+          <div class="grid" id="grid"></div>
+          <div class="empty" id="empty">
+            <h2>Đang mở…</h2>
+            <p>Danh sách game sẽ hiện ở đây.</p>
+          </div>
+          <footer id="foot" hidden>
+            <span class="who" id="who"></span>
+            <button class="btn small" id="export" type="button" hidden>
+              Xuất file
+            </button>
+            <button class="btn small" id="importBtn" type="button" hidden>
+              Nhập file
+            </button>
+            <input
+              type="file"
+              id="importFile"
+              accept=".json,application/json"
+              hidden
+            />
+            <button class="btn small" id="loginBtn" type="button">
+              Đăng nhập quản trị
+            </button>
+            <button class="btn small" id="logoutBtn" type="button" hidden>
+              Đăng xuất
+            </button>
+          </footer>
+        </main>
       </div>
-      <div class="grid" id="grid"></div>
-      <div class="empty" id="empty"><h2>Đang mở kệ…</h2><p>Danh sách game sẽ hiện ở đây.</p></div>
-      <footer id="foot" hidden>
-        <span class="who" id="who"></span>
-        <button class="btn small" id="export" type="button" hidden>Xuất file</button>
-        <button class="btn small" id="importBtn" type="button" hidden>Nhập file</button>
-        <input type="file" id="importFile" accept=".json,application/json" hidden>
-        <button class="btn small" id="loginBtn" type="button">Đăng nhập quản trị</button>
-        <button class="btn small" id="logoutBtn" type="button" hidden>Đăng xuất</button>
-      </footer>
-    </main>
-  </div>
-</div>
-
-<dialog id="detail"><div id="detailBody"></div></dialog>
-
-<dialog id="editor">
-  <form class="dbody" id="form" novalidate>
-    <h2 id="formTitle">Thêm game</h2>
-    <label>Tên game<input type="text" id="f-title" maxlength="120" autocomplete="off"></label>
-    <fieldset><legend>Thể loại</legend><div class="group" id="f-genres"></div>
-      <input type="text" id="f-custom" placeholder="Thể loại khác, cách nhau bằng dấu phẩy" aria-label="Thể loại khác"></fieldset>
-    <div class="two">
-      <label>Nền tảng<input type="text" id="f-platform" maxlength="60" placeholder="Windows, Android…"></label>
-      <label>Phiên bản<input type="text" id="f-version" maxlength="40"></label>
-      <label>Dung lượng<input type="text" id="f-size" maxlength="30" placeholder="vd: 1,2 GB"></label>
     </div>
-    <label>Mô tả, cấu hình, cách cài<textarea id="f-desc" rows="4" maxlength="4000"></textarea></label>
-    <fieldset id="coverSet"><legend>Ảnh bìa (không bắt buộc)</legend>
-      <div class="row"><input type="file" id="f-cover" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Chọn ảnh bìa">
-      <button class="btn small" type="button" id="f-nocover" hidden>Bỏ ảnh</button></div>
-      <small class="count" id="coverState"></small></fieldset>
-    <fieldset><legend>Link</legend><div id="f-links" style="display:flex;flex-direction:column;gap:10px"></div>
-      <div><button class="btn small" type="button" id="f-addlink">+ Thêm link</button></div></fieldset>
-    <p class="err" id="formErr" role="alert" hidden></p>
-    <div class="row"><button class="btn primary" type="submit" id="save">Lưu game</button><button class="btn" type="button" id="cancel">Huỷ</button></div>
-  </form>
-</dialog>
-<div class="toast" id="toast" role="status" hidden></div>
 
-<dialog id="login">
-  <form class="dbody" id="loginForm">
-    <h2>Đăng nhập quản trị</h2>
-    <label>Email<input type="email" id="l-email" autocomplete="username" required></label>
-    <label>Mật khẩu<input type="password" id="l-pass" autocomplete="current-password" required></label>
-    <p class="err" id="loginErr" role="alert" hidden></p>
-    <div class="row"><button class="btn primary" type="submit" id="loginGo">Đăng nhập</button><button class="btn" type="button" id="loginCancel">Huỷ</button></div>
-  </form>
-</dialog>
+    <dialog id="detail"><div id="detailBody"></div></dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
-<script src="app.js"></script>
-</body>
+    <dialog id="editor">
+      <form class="dbody" id="form" novalidate>
+        <h2 id="formTitle">Thêm game</h2>
+        <label
+          >Tên game<input
+            type="text"
+            id="f-title"
+            maxlength="120"
+            autocomplete="off"
+        /></label>
+        <fieldset>
+          <legend>Thể loại</legend>
+          <div class="group" id="f-genres"></div>
+          <input
+            type="text"
+            id="f-custom"
+            placeholder="Thể loại khác, cách nhau bằng dấu phẩy"
+            aria-label="Thể loại khác"
+          />
+        </fieldset>
+        <div class="two">
+          <label
+            >Nền tảng<input
+              type="text"
+              id="f-platform"
+              maxlength="60"
+              placeholder="Windows, Android…"
+          /></label>
+          <label
+            >Phiên bản<input type="text" id="f-version" maxlength="40"
+          /></label>
+          <label
+            >Dung lượng<input
+              type="text"
+              id="f-size"
+              maxlength="30"
+              placeholder="vd: 1,2 GB"
+          /></label>
+        </div>
+        <label
+          >Mô tả, cấu hình, cách cài<textarea
+            id="f-desc"
+            rows="4"
+            maxlength="4000"
+          ></textarea>
+        </label>
+        <fieldset id="coverSet">
+          <legend>Ảnh bìa (không bắt buộc)</legend>
+          <div class="row">
+            <input
+              type="file"
+              id="f-cover"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              aria-label="Chọn ảnh bìa"
+            />
+            <button class="btn small" type="button" id="f-nocover" hidden>
+              Bỏ ảnh
+            </button>
+          </div>
+          <small class="count" id="coverState"></small>
+        </fieldset>
+        <fieldset>
+          <legend>Link</legend>
+          <div
+            id="f-links"
+            style="display: flex; flex-direction: column; gap: 10px"
+          ></div>
+          <div>
+            <button class="btn small" type="button" id="f-addlink">
+              + Thêm link
+            </button>
+          </div>
+        </fieldset>
+        <p class="err" id="formErr" role="alert" hidden></p>
+        <div class="row">
+          <button class="btn primary" type="submit" id="save">Lưu game</button
+          ><button class="btn" type="button" id="cancel">Huỷ</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <dialog id="login">
+      <form class="dbody" id="loginForm">
+        <h2>Đăng nhập quản trị</h2>
+        <label
+          >Email<input
+            type="email"
+            id="l-email"
+            autocomplete="username"
+            required
+        /></label>
+        <label
+          >Mật khẩu<input
+            type="password"
+            id="l-pass"
+            autocomplete="current-password"
+            required
+        /></label>
+        <p class="err" id="loginErr" role="alert" hidden></p>
+        <div class="row">
+          <button class="btn primary" type="submit" id="loginGo">
+            Đăng nhập</button
+          ><button class="btn" type="button" id="loginCancel">Huỷ</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
