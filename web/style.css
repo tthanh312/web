@@ -157,3 +157,4 @@ input[type=email],input[type=password]{background:var(--panel);border:1px solid 
   .empty:not([hidden]) h2{animation:breathe 2.4s ease-in-out infinite}
   @keyframes breathe{50%{opacity:.55}}
 }
+.chip:disabled{opacity:.45;cursor:default;transform:none}

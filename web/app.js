@@ -151,18 +151,43 @@ function card(g) {
   return el("article", { className:"card" }, open, star);
 }
 let shown = new Set();
+const PER_PAGE = 12; // số game mỗi trang
+let page = 1, filterKey = "";
+const pager = el("nav", { className:"group", "aria-label":"Phân trang" });
+pager.style.cssText = "flex-direction:row;justify-content:center;margin-top:22px;overflow:visible";
+$("grid").after(pager);
+function renderPager(total) {
+  pager.hidden = total < 2;
+  const go = n => { page = n; render(); $("filters").scrollIntoView({ block:"start" }); };
+  const item = (text, n, off, current) => el("button", { type:"button", className:"chip", textContent:text, disabled:off,
+    "aria-pressed":String(!!current), onclick:() => go(n) });
+  const nums = [...new Set([1, page - 1, page, page + 1, total])].filter(n => n >= 1 && n <= total).sort((a, b) => a - b);
+  const parts = [item("‹ Trước", page - 1, page === 1)];
+  nums.forEach((n, i) => {
+    if (i && n - nums[i - 1] > 1) parts.push(el("span", { className:"count", textContent:"…" }));
+    parts.push(item(String(n), n, false, n === page));
+  });
+  parts.push(item("Sau ›", page + 1, page === total));
+  pager.replaceChildren(...parts);
+}
 function render() {
   renderNav(); renderFilters();
   const list = visible();
+  const key = JSON.stringify(state);
+  if (key !== filterKey) { filterKey = key; page = 1; }
+  const total = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  page = Math.min(Math.max(page, 1), total);
+  const items = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  renderPager(total);
   // Chỉ chạy hiệu ứng xuất hiện cho thẻ mới hiện ra, tránh nhấp nháy khi vẽ lại.
   let fresh = 0;
-  $("grid").replaceChildren(...list.map(g => {
+  $("grid").replaceChildren(...items.map(g => {
     const node = card(g);
     if (!shown.has(g.id)) { node.classList.add("in"); node.style.setProperty("--i", Math.min(fresh++, 12)); }
     node.addEventListener("animationend", e => { if (e.animationName === "card-in") node.classList.remove("in"); });
     return node;
   }));
-  shown = new Set(list.map(g => g.id));
+  shown = new Set(items.map(g => g.id));
   $("count").textContent = loaded ? list.length + " / " + games.length + " game" : "";
   const empty = $("empty");
   empty.hidden = list.length > 0;
