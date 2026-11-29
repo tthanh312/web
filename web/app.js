@@ -16,7 +16,7 @@ const btn = (text, onclick, cls = "") => el("button", { type:"button", className
 
 let sb = null, canEdit = false, user = null;
 let games = [], loaded = false;
-const state = { q:"", genre:"", sort:"new", fav:false, broken:false };
+const state = { q:"", genre:"", sort:"new", fav:false, broken:false, reported:false };
 let openId = null, armed = null;
 
 /* ---------- dữ liệu ---------- */
@@ -98,6 +98,35 @@ const patch = (id, data) => queued(id, async () => {
 }).catch(e => toast(explain(e)));
 const coverUrl = name => sb.storage.from("covers").getPublicUrl(name).data.publicUrl;
 
+/* ---------- báo cáo link lỗi ---------- */
+let reports = new Map(); // "idGame|idLink" -> số lần bị báo (chỉ quản trị đọc được)
+const rkey = (g, l) => g + "|" + l;
+const reportCount = g => g.links.filter(l => reports.has(rkey(g.id, l.id))).length;
+const sent = new Set((() => { try { return JSON.parse(localStorage.getItem("kg-reported")) || []; } catch { return []; } })());
+async function loadReports() {
+  if (!canEdit) { reports = new Map(); return; }
+  try {
+    const rows = await must(sb.from("link_reports").select("*"));
+    reports = new Map(rows.map(r => [rkey(r.game_id, r.link_id), r.total]));
+  } catch { toast("Chưa tải được báo cáo. Kiểm tra đã chạy file bao-cao.sql chưa."); }
+}
+async function sendReport(gameId, linkId) {
+  const key = rkey(gameId, linkId);
+  if (sent.has(key)) return;
+  sent.add(key); renderDetail();
+  try {
+    await must(sb.rpc("report_link", { p_game:gameId, p_link:linkId }));
+    try { localStorage.setItem("kg-reported", JSON.stringify([...sent].slice(-200))); } catch {}
+    toast("Đã gửi báo cáo. Cảm ơn bạn!");
+  } catch { sent.delete(key); renderDetail(); toast("Chưa gửi được báo cáo. Thử lại sau."); }
+}
+async function clearReport(gameId, linkId) {
+  try {
+    await must(sb.from("link_reports").delete().eq("game_id", gameId).eq("link_id", linkId));
+    reports.delete(rkey(gameId, linkId)); render(); if (openId) renderDetail();
+  } catch (e) { toast(explain(e)); }
+}
+
 /* ---------- hiển thị ---------- */
 const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
 const fold = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
@@ -113,6 +142,7 @@ function visible() {
     (!state.genre || g.genres.includes(state.genre)) &&
     (!state.fav || g.fav) &&
     (!state.broken || g.links.some(l => l.broken)) &&
+    (!state.reported || reportCount(g) > 0) &&
     (!q || fold([g.title, g.platform, g.desc, ...g.genres].join(" ")).includes(q)));
   const by = { new:(a,b) => b.createdAt - a.createdAt, upd:(a,b) => b.updatedAt - a.updatedAt, az:(a,b) => a.title.localeCompare(b.title, "vi") };
   return list.sort(by[state.sort]);
@@ -134,6 +164,10 @@ function renderFilters() {
     chip("A–Z", state.sort === "az", () => state.sort = "az"),
     chip("★ Yêu thích", state.fav, () => state.fav = !state.fav),
     chip("Có link hỏng", state.broken, () => state.broken = !state.broken));
+  if (canEdit) {
+    const n = games.reduce((sum, g) => sum + reportCount(g), 0);
+    $("filters").append(chip("Bị báo cáo (" + n + ")", state.reported, () => state.reported = !state.reported));
+  }
 }
 function card(g) {
   const bad = g.links.filter(l => l.broken).length;
@@ -145,7 +179,8 @@ function card(g) {
       el("small", { textContent:[g.platform, g.size].filter(Boolean).join(" · ") }),
       el("div", { className:"links" },
         el("span", { className:"tag", textContent:g.links.length + " link" }),
-        bad ? el("span", { className:"tag bad", textContent:bad + " hỏng" }) : null)));
+        bad ? el("span", { className:"tag bad", textContent:bad + " hỏng" }) : null,
+        reportCount(g) ? el("span", { className:"tag bad", textContent:reportCount(g) + " link bị báo" }) : null)));
   const star = canEdit ? el("button", { type:"button", className:"star", textContent:g.fav ? "★" : "☆", "aria-pressed":String(g.fav),
     "aria-label":(g.fav ? "Bỏ yêu thích " : "Yêu thích ") + g.title, onclick:() => patch(g.id, { fav:!g.fav }) }) : null;
   return el("article", { className:"card" }, open, star);
@@ -196,7 +231,7 @@ function render() {
       el("p", { textContent: canEdit ? "Bấm “Thêm game”, điền tên và dán link là xong." : "Chưa có game nào được thêm." }),
       canEdit ? btn("+ Thêm game đầu tiên", () => openEditor(), "primary") : "");
     else empty.replaceChildren(el("h2", { textContent:"Không tìm thấy game phù hợp" }), el("p", { textContent:"Thử từ khoá khác hoặc bỏ bớt bộ lọc." }),
-      btn("Bỏ bộ lọc", () => { Object.assign(state, { q:"", genre:"", fav:false, broken:false }); $("q").value = ""; render(); }));
+      btn("Bỏ bộ lọc", () => { Object.assign(state, { q:"", genre:"", fav:false, broken:false, reported:false }); $("q").value = ""; render(); }));
   }
   $("add").hidden = !canEdit;
   $("foot").hidden = !user;
@@ -247,14 +282,19 @@ function renderDetail() {
     return el("li", { className:l.broken ? "broken" : "" },
       el("div", { className:"info" },
         el("div", { className:"row" }, el("strong", { textContent:l.type }), l.broken ? el("span", { className:"tag bad", textContent:"Link hỏng" }) : null),
-        l.note ? el("div", { textContent:l.note }) : null, text),
+        l.note ? el("div", { textContent:l.note }) : null, text,
+        reports.has(rkey(g.id, l.id)) ? el("span", { className:"tag bad", textContent:"Khách báo lỗi: " + reports.get(rkey(g.id, l.id)) + " lần" }) : null),
       el("div", { className:"row" },
         url ? el("a", { className:"btn small primary", href:url, target:"_blank", rel:"noopener noreferrer", textContent:"Mở" }) : null,
         btn("Chép", () => copy(l.url, text), "small"),
         canEdit ? btn(l.broken ? "Đánh dấu còn sống" : "Báo hỏng", () => {
           const cur = games.find(x => x.id === g.id); if (!cur) return;
           patch(g.id, { links:cur.links.map(x => x.id === l.id ? { ...x, broken:!x.broken } : x), updatedAt:Date.now() });
-        }, "small") : null));
+          if (!l.broken && reports.has(rkey(g.id, l.id))) clearReport(g.id, l.id);
+        }, "small") : null,
+        canEdit && reports.has(rkey(g.id, l.id)) ? btn("Bỏ qua báo cáo", () => clearReport(g.id, l.id), "small") : null,
+        !canEdit && !l.broken ? Object.assign(btn(sent.has(rkey(g.id, l.id)) ? "Đã báo lỗi" : "Báo link lỗi",
+          () => sendReport(g.id, l.id), "small danger"), { disabled:sent.has(rkey(g.id, l.id)) }) : null));
   });
   const actions = el("div", { className:"row" });
   if (canEdit) actions.append(btn("Sửa", () => { $("detail").close(); openEditor(g.id); }),
@@ -440,6 +480,9 @@ async function setUser(next) {
   if (user) { const { data } = await sb.rpc("is_admin"); admin = data === true; }
   if (user !== next) return;
   canEdit = admin;
+  if (!canEdit) state.reported = false;
+  await loadReports();
+  if (user !== next) return;
   if (!canEdit && $("editor").open) $("editor").close();
   render(); if (openId) renderDetail();
 }
